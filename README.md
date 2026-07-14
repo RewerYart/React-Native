@@ -1,97 +1,104 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# TodoApp
 
-# Getting Started
+Простой TODO-список на React Native (New Architecture) с сохранением задач между запусками. Интерфейс — на украинском.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+<p align="center">
+  <img src="docs/screenshot-empty.png" width="260" alt="Пустий список" />
+  <img src="docs/screenshot-list.png" width="260" alt="Список задач" />
+  <img src="docs/screenshot-validation.png" width="260" alt="Валідація порожнього поля" />
+</p>
 
-## Step 1: Start Metro
+## Возможности
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+- Добавление задачи по кнопке «Додати» (валидация пустого текста через `Alert`, подтверждение через `ToastAndroid`)
+- Удаление задачи по кнопке «Видалити»
+- Список отображается через `FlatList`, для пустого состояния — заглушка «Задач поки немає»
+- Задачи сохраняются в `AsyncStorage` и переживают перезапуск приложения
+- Поддержка тёмной/светлой темы статус-бара (`useColorScheme`)
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+## Стек
 
-```sh
-# Using npm
-npm start
+- React Native 0.86.0 (New Architecture / Fabric включена, `newArchEnabled=true`)
+- React 19.2.3, TypeScript
+- `@react-native-async-storage/async-storage` — персистентное хранилище
+- `react-native-safe-area-context` — безопасные отступы
+- Jest + `react-test-renderer` — тесты
 
-# OR using Yarn
-yarn start
+## Структура проекта
+
+```
+App.tsx                        # корневой компонент, состояние списка задач
+src/
+  components/
+    TaskInput.tsx               # поле ввода + кнопка «Додати»
+    TaskItem.tsx                # строка задачи + кнопка «Видалити»
+__tests__/
+  App.test.tsx                  # smoke-тест рендера
+android/                        # нативный Android-проект
+ios/                             # нативный iOS-проект
 ```
 
-## Step 2: Build and run your app
+## Требования к окружению
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+- Node.js >= 22.11.0
+- JDK 17
+- Для Android: Android Studio, Android SDK Platform 36, Build-Tools 36.0.0, NDK 27.1.12297006 (версии зафиксированы в `android/build.gradle` / `android/app/build.gradle`)
+- Для iOS (только macOS): Xcode, CocoaPods
 
-### Android
+Переменные окружения `ANDROID_HOME` / `ANDROID_SDK_ROOT` должны указывать на папку Android SDK, а `platform-tools` — быть в `PATH`. Проверить окружение целиком:
 
 ```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
+npx react-native doctor
 ```
 
-### iOS
+## Установка
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+```sh
+npm install
+```
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+Для iOS дополнительно (только на macOS):
 
 ```sh
 bundle install
-```
-
-Then, and every time you update your native dependencies, run:
-
-```sh
 bundle exec pod install
 ```
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+## Запуск
 
-```sh
-# Using npm
-npm run ios
+1. Запустить Metro (JS-бандлер):
 
-# OR using Yarn
-yarn ios
-```
+   ```sh
+   npm start
+   ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+2. В отдельном терминале собрать и запустить приложение:
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+   ```sh
+   npm run android
+   # или
+   npm run ios
+   ```
 
-## Step 3: Modify your app
+## Скрипты
 
-Now that you have successfully run the app, let's make changes!
+| Команда           | Назначение                          |
+|-------------------|--------------------------------------|
+| `npm start`       | запустить Metro dev server           |
+| `npm run android` | собрать и установить Android-сборку  |
+| `npm run ios`     | собрать и установить iOS-сборку      |
+| `npm test`        | прогнать тесты Jest                  |
+| `npm run lint`    | проверить код ESLint'ом              |
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+## Известные особенности при разработке на Windows
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+Если `npx react-native run-android` падает с ошибкой вида `"gradlew.bat" не является внутренней или внешней командой`, а сам `gradlew.bat` при этом реально есть в `android/` — на машине включена политика Windows `NoDefaultCurrentDirectoryInExePath`, которая отключает поиск исполняемых файлов в текущей директории. Это не баг проекта. Варианты обхода:
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+- Запускать сборку из `android/` напрямую с explicit-путём: `./gradlew.bat assembleDebug` (PowerShell/Git Bash), либо
+- Временно снять переменную только для текущей сессии терминала перед запуском CLI:
 
-## Congratulations! :tada:
+  ```powershell
+  Remove-Item Env:\NoDefaultCurrentDirectoryInExePath -ErrorAction SilentlyContinue
+  ```
 
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+Системную (реестровую) настройку менять не рекомендуется — она снижает риск атак через подмену исполняемых файлов в текущей папке.

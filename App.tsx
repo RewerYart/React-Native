@@ -3,7 +3,8 @@
  * @format
  */
 
-import React, { useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import React, { useEffect, useState } from 'react';
 import {
   Alert,
   FlatList,
@@ -22,9 +23,28 @@ type Task = {
   text: string;
 };
 
+const STORAGE_KEY = 'tasks';
+
 function App() {
   const isDarkMode = useColorScheme() === 'dark';
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  useEffect(() => {
+    AsyncStorage.getItem(STORAGE_KEY).then(stored => {
+      if (stored) {
+        setTasks(JSON.parse(stored));
+      }
+      setIsLoaded(true);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!isLoaded) {
+      return;
+    }
+    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  }, [tasks, isLoaded]);
 
   const handleAddTask = (rawText: string) => {
     const text = rawText.trim();
